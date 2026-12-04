@@ -1,0 +1,149 @@
+=========== creare dir: /home/ubuntu/.ssh
+=========== copiare sshkey :id_ssh
+=========== Indica a SSH di usare id_git per GitHub: 
+
+cat << 'EOF' >> ~/.ssh/config
+Host github.com
+  HostName github.com
+  User git
+  IdentityFile ~/.ssh/id_git
+EOF
+
+=========== sistema i permessi: 
+
+# Set correct permissions for .ssh directory
+chmod 700 ~/.ssh
+
+# Set correct permissions for your private key
+chmod 600 ~/.ssh/id_git
+
+# (Optional) Set correct permissions for public key
+chmod 644 ~/.ssh/id_git.pub
+
+=========== controlla:
+ls -la ~/.ssh
+== deve essere:
+-rw------- 1 ubuntu ubuntu ... id_git
+-rw-r--r-- 1 ubuntu ubuntu ... id_git.pub
+drwx------ 2 ubuntu ubuntu ... .ssh
+
+=========== poi comando:
+ssh -v git@github.com
+
+=========== Aggiungi la chiave all'agente SSH :
+
+eval "$(ssh-agent -s)"
+ssh-add ~/.ssh/id_git
+
+=========== Associa in modo permanente id_git a GitHub:
+
+mkdir -p ~/.ssh
+cat << 'EOF' >> ~/.ssh/config
+Host github.com
+  HostName github.com
+  User git
+  IdentityFile ~/.ssh/id_git
+  IdentitiesOnly yes
+EOF
+
+
+=========== Se hai impostato una passphrase: avvia l'agente in automatico:
+
+cat << 'EOF' >> ~/.bashrc
+
+env=~/.ssh/agent.env
+
+agent_load_env () { test -f "$env" && . "$env" >| /dev/null ; }
+
+agent_start () {
+    (umask 077; ssh-agent >| "$env")
+    . "$env" >| /dev/null ; }
+
+agent_load_env
+
+agent_run_state=$(ssh-add -l >| /dev/null 2>&1; echo $?)
+
+if [ ! "$SSH_AUTH_SOCK" ] || [ $agent_run_state = 2 ]; then
+    agent_start
+    ssh-add ~/.ssh/id_git
+elif [ "$SSH_AUTH_SOCK" ] && [ $agent_run_state = 1 ]; then
+    ssh-add ~/.ssh/id_git
+fi
+
+unset env
+EOF
+
+========= Configurare GIT con utente e mail:
+
+git config --global user.name "vittorio"
+git config --global user.email "sys2ky@hotmail.com"
+
+
+
+
+
+====================================== USO ======================================
+
+=========== clonare repository:
+
+git clone git@github.com:tuo-utente/nome-repository.git
+
+=========== Aggiungi i file modificati all'area di preparazione (staging):
+
+git add .
+
+=========== Crea un punto di salvataggio con un messaggio descrittivo:
+
+git commit -m "Prima modifica di prova"
+
+=========== Invia le modifiche su GitHub (Push):
+
+git push
+
+=========== Scaricare aggiornamenti con git pull:
+
+git pull
+
+=========== Lavorare con i Branch (Rami) Vedere i branch esistenti:
+
+git branch
+
+=========== Creare un nuovo branch e spostarcisi subito sopra:
+
+git checkout -b nome-nuova-funzione
+
+=========== Tornare al branch principale:
+
+git checkout main
+
+=========== Unire le modifiche al branch principale (Merge):
+
+git merge nome-nuova-funzione
+
+=========== Pubblicare un branch locale su GitHub:
+            Spostati sul branch che vuoi pubblicare:
+
+git checkout nome-nuova-funzione
+
+=========== Invialo su GitHub collegandolo al remoto (-u):
+
+git push -u origin nome-nuova-funzione
+
+===========
+Riepilogo rapido del ciclo completo di un branch
+
+1. Crei e lavori: git checkout -b mia-feature -> modifiche -> git add . -> git commit -m "..."
+2. Pubblichi online: git push -u origin mia-feature
+3. Unisci a main: git checkout main -> git merge mia-feature -> git push
+4. Fai pulizia: git branch -d mia-feature (locale) e git push origin --delete mia-feature (su GitHub).
+===========
+
+
+
+========================= comandi base per il controllo quotidiano ========================= 
+
+Comando	A cosa serve
+git status	È il comando più utile: ti mostra quali file hai modificato, quali sono pronti per il commit e su quale branch ti trovi.
+git diff	Ti fa vedere riga per riga cosa hai aggiunto (in verde) o cancellato (in rosso) nei file prima di fare il commit.
+git log --oneline	Mostra la cronologia sintetica di tutti i punti di salvataggio (commit) fatti nel progetto.
+git restore nomefile	Annulla le modifiche non ancora salvate su un file, riportandolo all'ultimo commit.
