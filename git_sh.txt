@@ -1,0 +1,16 @@
+-mkdir -p ~/.ssh
+-chmod 700 ~/.ssh
+-chmod 600 ~/.ssh/id_git
+-nano ~/.ssh/config
+AGGIUNGERE: 
+Host github.com
+    HostName github.com
+    User git
+    IdentityFile ~/.ssh/id_git
+    IdentitiesOnly yes
+-chmod 600 ~/.ssh/config
+-ssh -T -i ~/.ssh/id_git git@github.com
+-sh-add ~/.ssh/id_git
+
+
+/media/zorin/STORE_N_GO
